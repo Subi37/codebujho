@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <article class="max-w-4xl rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 sm:p-10 shadow-sm prose-c text-slate-700 dark:text-slate-300">
+    <h1 class="text-3xl font-extrabold text-slate-900 dark:text-white mb-2">Privacy Policy</h1>
+    <p class="text-xs text-slate-400 mb-6">Last updated: {% now "F Y" %}</p>
+
+    <p>
+      At <strong>CodeBujho</strong> (<code>codebujho.in</code>), accessible publicly without user registration, we respect the privacy of our visitors. This Privacy Policy document outlines the types of information collected and how we use it.
+    </p>
+
+    <h2>1. Information We Collect</h2>
+    <p>
+      You can browse all C and C++ tutorials and use our interactive RAM visualizers without creating an account. We only store personal details (name, email address, and message content) when you voluntarily submit them through our <a href="{% url 'tutorials:contact' %}" class="text-sky-600 dark:text-sky-400 underline">Contact Us</a> form so we can reply to your inquiry.
+    </p>
+
+    <h2>2. Cookies and Local Storage</h2>
+    <p>
+      We use browser <code>localStorage</code> solely to remember your Dark Mode / Light Mode and audio mute preferences. Standard server log files (such as IP address, browser type, referring pages, and timestamps) may be recorded for site security and aggregate traffic diagnostics.
+    </p>
+
+    <h2>3. Google AdSense &amp; Third-Party Advertising</h2>
+    <p>
+      To keep CodeBujho 100% free for college students, we may display advertisements served by Google AdSense and third-party ad networks. Google, as a third-party vendor, uses cookies (including the DoubleClick DART cookie) to serve ads based on a user's prior visits to this website or other websites on the Internet.
+    </p>
+    <p>
+      Users may opt out of personalized advertising by visiting <a href="https://adssettings.google.com" target="_blank" rel="noopener noreferrer" class="text-sky-600 dark:text-sky-400 underline">Google Ads Settings</a>.
+    </p>
+
+    <h2>4. Consent &amp; Privacy Contact</h2>
+    <p>
+      By using our website, you hereby consent to our Privacy Policy and agree to its terms. If you have any privacy questions, data removal requests, or advertising inquiries, please contact the founder <strong>Subinoy Das</strong> (West Bengal, India) at
+      <a href="mailto:subinoydas143@gmail.com" class="text-sky-600 dark:text-sky-400 underline">subinoydas143@gmail.com</a>.
+    </p>
+  </article>
+{% endblock %}

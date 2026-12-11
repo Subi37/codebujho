@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <section class="max-w-3xl mx-auto my-8 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-8 sm:p-10 shadow-sm text-center">
+    <div class="inline-flex items-center gap-2 rounded-full bg-rose-100 dark:bg-rose-900/40 text-rose-700 dark:text-rose-300 px-3.5 py-1 text-xs font-mono font-extrabold uppercase tracking-wider">
+      Error 0x404 &bull; Memory Not Found
+    </div>
+
+    <h1 class="mt-4 text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+      Oops! That page is not allocated yet.
+    </h1>
+    <p class="mt-3 text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed max-w-xl mx-auto">
+      The tutorial or URL you tried to open on <strong>CodeBujho</strong> does not exist or may have moved. Jump straight back into any interactive track below:
+    </p>
+
+    <div class="mt-7 grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+      <a href="{% url 'tutorials:home' %}?lang=c" class="rounded-xl border border-sky-200 dark:border-sky-800/80 bg-sky-50/70 dark:bg-sky-950/35 hover:border-sky-400 p-4 text-left transition-all">
+        <span class="block text-xs font-bold uppercase tracking-wide text-sky-700 dark:text-sky-300">Track 1</span>
+        <span class="mt-1 block text-base font-extrabold text-slate-900 dark:text-white">C Programming &rarr;</span>
+        <span class="mt-0.5 block text-xs text-slate-500 dark:text-slate-400">Loops, Pointers &amp; Arrays</span>
+      </a>
+
+      <a href="{% url 'tutorials:home' %}?lang=cpp" class="rounded-xl border border-indigo-200 dark:border-indigo-800/80 bg-indigo-50/70 dark:bg-indigo-950/35 hover:border-indigo-400 p-4 text-left transition-all">
+        <span class="block text-xs font-bold uppercase tracking-wide text-indigo-700 dark:text-indigo-300">Track 2</span>
+        <span class="mt-1 block text-base font-extrabold text-slate-900 dark:text-white">C++ Programming &rarr;</span>
+        <span class="mt-0.5 block text-xs text-slate-500 dark:text-slate-400">OOP, STL Vectors &amp; RAII</span>
+      </a>
+
+      <a href="{% url 'tutorials:home' %}?lang=dsa" class="rounded-xl border border-emerald-200 dark:border-emerald-800/80 bg-emerald-50/70 dark:bg-emerald-950/35 hover:border-emerald-400 p-4 text-left transition-all">
+        <span class="block text-xs font-bold uppercase tracking-wide text-emerald-700 dark:text-emerald-300">Track 3</span>
+        <span class="mt-1 block text-base font-extrabold text-slate-900 dark:text-white">DSA Visualized &rarr;</span>
+        <span class="mt-0.5 block text-xs text-slate-500 dark:text-slate-400">Sorting, Lists, Trees &amp; Graphs</span>
+      </a>
+    </div>
+
+    <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
+      <a href="{% url 'tutorials:home' %}" class="rounded-xl bg-sky-600 hover:bg-sky-700 text-white px-5 py-2.5 text-sm font-bold shadow-sm transition-colors">
+        Back to Home
+      </a>
+      <a href="{% url 'tutorials:placement_sheet' %}" class="rounded-xl border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/40 hover:bg-amber-100 text-amber-800 dark:text-amber-200 px-5 py-2.5 text-sm font-bold transition-colors">
+        Top 50 Interview Sheet
+      </a>
+    </div>
+  </section>
+{% endblock %}

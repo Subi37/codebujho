@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <article class="max-w-4xl rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 sm:p-10 shadow-sm prose-c text-slate-700 dark:text-slate-300">
+    <span class="inline-flex items-center rounded-full bg-sky-100 dark:bg-sky-900/50 text-sky-700 dark:text-sky-300 px-3 py-1 text-xs font-bold uppercase tracking-wide mb-3">
+      Our Educational Mission &bull; codebujho.in
+    </span>
+    <h1 class="text-3xl font-extrabold text-slate-900 dark:text-white mb-4">About Us — CodeBujho</h1>
+    <p>
+      Welcome to <strong>CodeBujho</strong> (<code>codebujho.in</code>), an independent, public-first computer science learning platform founded and built by <strong>Subinoy Das</strong> from <strong>West Bengal, India</strong>. Our mission is to help college students across India master <strong>C, C++, and Data Structures</strong> visually—without boring memorization.
+    </p>
+
+    <!-- E-E-A-T Founder & Creator Card -->
+    <div class="not-prose my-6 rounded-2xl border border-sky-200 dark:border-sky-800/80 bg-sky-50/70 dark:bg-sky-950/30 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div>
+        <span class="block text-[11px] font-extrabold uppercase tracking-wider text-sky-700 dark:text-sky-300">Founder &amp; Lead Developer</span>
+        <div class="mt-0.5 text-xl font-extrabold text-slate-900 dark:text-white">Subinoy Das</div>
+        <div class="mt-1 text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+          West Bengal, India &bull; Dedicated to visual CS education for Indian B.Tech, BCA, B.Sc &amp; Diploma learners
+        </div>
+      </div>
+      <div class="shrink-0 flex flex-wrap items-center gap-2">
+        <a href="mailto:subinoydas143@gmail.com" class="inline-flex items-center gap-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white px-4 py-2 text-xs font-bold shadow-sm transition-colors">
+          <span>subinoydas143@gmail.com</span>
+        </a>
+      </div>
+    </div>
+
+    <h2>Why We Started CodeBujho for Indian College Students</h2>
+    <p>
+      In first-year and second-year semester labs across Indian universities—whether preparing for MAKAUT practicals, B.Sc Honours vivas, or campus placement coding tests—students frequently struggle with the exact same invisible roadblocks: pointer dereferencing (<code>*ptr</code> vs <code>&amp;x</code>), nested loop dry-runs, linked list <code>next</code> rewiring, recursion call stacks, and sudden <em>Segmentation Faults</em>. Static textbooks show final code and final output, leaving learners guessing what actually changed inside computer memory at each step.
+    </p>
+    <p>
+      CodeBujho turns every program into a guided visual dry-run: colorful storage boxes ("Tiffin-Boxes") show variables updating in real time, curved animated pointer arrows appear wherever memory addresses matter, glowing data-flow orbs show assignments and swaps, and our automatic <strong>Exam Dry-Run Table</strong> generates clean step traces ready for university theory &amp; lab notebooks.
+    </p>
+
+    <h2>Built on E-E-A-T &amp; Active Learning Research</h2>
+    <ul>
+      <li><strong>Curriculum Depth Without Login Walls:</strong> 88 structured lessons across C, C++, and DSA—including Common Error Decoders, a Top 50 Placement Sheet, Output Prediction MCQs, and 2–4 line <em>Fix This Bug!</em> debugging challenges—100% free with zero signup friction.</li>
+      <li><strong>Accessible Bilingual Clarity:</strong> Every topic pairs comprehensive ISO C / C++17 explanations for university exams with an instant <strong>English / সহজ বাংলা</strong> toggle and browser audio narration so regional-medium students grasp core fundamentals immediately.</li>
+      <li><strong>Compiler &amp; Syllabus Accuracy:</strong> Every code snippet, complexity bound, and Viva Q&amp;A is structured around practical college laboratory standards (GCC / G++) and real technical interview expectations.</li>
+    </ul>
+
+    <h2>Have a Syllabus Suggestion?</h2>
+    <p>
+      CodeBujho is continuously expanded based on student feedback. If your semester lab has a tricky program you want visualized, reach out anytime via our <a href="{% url 'tutorials:contact' %}" class="text-sky-600 dark:text-sky-400 underline">Contact Us</a> page or use the <strong>+ Request Program</strong> button in the navigation bar.
+    </p>
+  </article>
+{% endblock %}

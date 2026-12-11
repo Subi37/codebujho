@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <article class="max-w-4xl rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 sm:p-10 shadow-sm prose-c text-slate-700 dark:text-slate-300">
+    <h1 class="text-3xl font-extrabold text-slate-900 dark:text-white mb-2">Terms &amp; Conditions</h1>
+    <p class="text-xs text-slate-400 mb-6">Last updated: {% now "F Y" %}</p>
+
+    <p>
+      By accessing and using <strong>CodeBujho</strong> (<code>codebujho.in</code>), you agree to comply with the following Terms and Conditions.
+    </p>
+
+    <h2>1. Educational License</h2>
+    <p>
+      All C and C++ programming examples, conceptual explanations, quizzes, and interactive visualizations on this site are freely accessible for personal study, college lab preparation, and classroom demonstration. You may reference or adapt our code snippets for coursework, provided you do not scrape, mirror, or republish our full site content as a competing site.
+    </p>
+
+    <h2>2. Acceptable Use</h2>
+    <ul>
+      <li>You agree not to attempt unauthorized access to the administration panel or disrupt server availability.</li>
+      <li>You agree not to submit spam, malicious links, or abusive content via the Contact Us form.</li>
+    </ul>
+
+    <h2>3. Future Features</h2>
+    <p>
+      All current tutorials are publicly accessible with no login required. Certain advanced tools or downloadable packs introduced in the future may be offered under clearly labeled optional plans.
+    </p>
+
+    <h2>4. Copyright, Changes &amp; Official Contact</h2>
+    <p>
+      All original visual layouts, explanatory write-ups, and syllabus materials on <strong>CodeBujho</strong> are maintained by <strong>Subinoy Das</strong> (West Bengal, India). We reserve the right to update these terms at any time; continued use constitutes acceptance of revised terms. For copyright, attribution, or legal inquiries, please email
+      <a href="mailto:subinoydas143@gmail.com" class="text-sky-600 dark:text-sky-400 underline">subinoydas143@gmail.com</a>.
+    </p>
+  </article>
+{% endblock %}

@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <section class="max-w-5xl">
+    <!-- Placement Sheet Header & Progress Summary -->
+    <div class="rounded-2xl border border-amber-200 dark:border-amber-900/60 bg-gradient-to-br from-amber-50/70 via-white to-sky-50/60 dark:from-slate-900 dark:via-slate-900 dark:to-amber-950/20 p-6 sm:p-8 shadow-sm">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <span class="inline-flex items-center rounded-full bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-300 px-3 py-1 text-xs font-bold uppercase tracking-wide">
+            Campus Placement Prep &bull; No Login Required
+          </span>
+          <h1 class="mt-3 text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+            Top {{ total_must }} Placement &amp; Interview Sheet
+          </h1>
+          <p class="mt-2 text-sm sm:text-base text-slate-600 dark:text-slate-300">
+            Curated must-know C, C++, and DSA concepts—from Pointers and OOP to Linked Lists, Sorting, Trees, and BFS/DFS. Your checkboxes sync automatically with your browser's <code class="font-mono text-xs bg-slate-200/70 dark:bg-slate-800 px-1.5 py-0.5 rounded">localStorage</code>.
+          </p>
+        </div>
+
+        <div class="shrink-0 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-4 min-w-[230px]">
+          <div class="flex items-center justify-between text-xs font-bold text-slate-600 dark:text-slate-300">
+            <span>Sheet Progress</span>
+            <span id="sheet-progress-count" data-sheet-total="{{ total_must }}" class="font-mono text-emerald-600 dark:text-emerald-400">0 / {{ total_must }}</span>
+          </div>
+          <div class="mt-2 h-2.5 w-full rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+            <div id="sheet-progress-bar" class="h-full bg-emerald-600 dark:bg-emerald-400 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+          <div class="mt-2.5 flex items-center justify-between text-[11px] font-semibold">
+            <span class="text-emerald-600 dark:text-emerald-400">Easy: {{ easy_count }}</span>
+            <span class="text-amber-600 dark:text-amber-400">Med: {{ medium_count }}</span>
+            <span class="text-rose-600 dark:text-rose-400">Hard: {{ hard_count }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Difficulty & Track Filter Pills -->
+      <div class="mt-6 pt-5 border-t border-slate-200/70 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-1.5" id="sheet-diff-filters">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-400 mr-1">Difficulty:</span>
+          <button type="button" data-sheet-diff="All" class="px-3 py-1 rounded-lg text-xs font-bold bg-slate-900 dark:bg-white text-white dark:text-slate-900">All</button>
+          <button type="button" data-sheet-diff="Easy" class="px-3 py-1 rounded-lg text-xs font-bold bg-white dark:bg-slate-800 text-emerald-700 dark:text-emerald-300 border border-slate-200 dark:border-slate-700">Easy</button>
+          <button type="button" data-sheet-diff="Medium" class="px-3 py-1 rounded-lg text-xs font-bold bg-white dark:bg-slate-800 text-amber-700 dark:text-amber-300 border border-slate-200 dark:border-slate-700">Medium</button>
+          <button type="button" data-sheet-diff="Hard" class="px-3 py-1 rounded-lg text-xs font-bold bg-white dark:bg-slate-800 text-rose-700 dark:text-rose-300 border border-slate-200 dark:border-slate-700">Hard</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Grouped Interview Topics -->
+    <div class="mt-8 space-y-8">
+      {% for grp in grouped_tracks %}
+        <section class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden shadow-sm">
+          <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-900 flex items-center justify-between">
+            <h2 class="text-lg font-extrabold text-slate-900 dark:text-white">{{ grp.language.name }} Must-Do Topics</h2>
+            <span class="rounded-full bg-slate-200/80 dark:bg-slate-800 px-2.5 py-0.5 text-xs font-bold text-slate-700 dark:text-slate-300">
+              {{ grp.topics|length }} Topics
+            </span>
+          </div>
+
+          <div class="divide-y divide-slate-100 dark:divide-slate-800">
+            {% for topic in grp.topics %}
+              <div
+                data-sheet-row
+                data-difficulty="{{ topic.difficulty }}"
+                class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-5 py-3.5 hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors">
+                <div class="flex items-center gap-3 min-w-0">
+                  <input
+                    type="checkbox"
+                    aria-label="Mark {{ topic.title }} as completed"
+                    data-progress-checkbox="{{ topic.slug }}"
+                    class="w-5 h-5 rounded border-slate-300 dark:border-slate-600 text-emerald-600 focus:ring-emerald-500 cursor-pointer shrink-0">
+                  <div class="min-w-0">
+                    <a href="{{ topic.get_absolute_url }}" class="font-semibold text-sm sm:text-base text-slate-900 dark:text-white hover:text-sky-600 dark:hover:text-sky-400 truncate block">
+                      {{ topic.title }}
+                    </a>
+                    <span class="text-xs text-slate-500 dark:text-slate-400">
+                      Module {{ topic.module.order }}: {{ topic.module.title }}
+                    </span>
+                  </div>
+                </div>
+
+                <div class="flex items-center gap-2 shrink-0 pl-8 sm:pl-0">
+                  <span class="rounded-full px-2.5 py-0.5 text-[11px] font-bold {% if topic.content_type == 'Error Decoder' %}bg-rose-100 dark:bg-rose-900/40 text-rose-700 dark:text-rose-300{% elif topic.content_type == 'Lab Program' %}bg-sky-100 dark:bg-sky-900/40 text-sky-700 dark:text-sky-300{% else %}bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300{% endif %}">
+                    {{ topic.content_type }}
+                  </span>
+                  <span class="rounded-md px-2 py-0.5 text-[11px] font-bold {% if topic.difficulty == 'Hard' %}bg-rose-100 dark:bg-rose-900/50 text-rose-700 dark:text-rose-300{% elif topic.difficulty == 'Medium' %}bg-amber-100 dark:bg-amber-900/50 text-amber-700 dark:text-amber-300{% else %}bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300{% endif %}">
+                    {{ topic.difficulty }}
+                  </span>
+                  <a href="{{ topic.get_absolute_url }}" class="rounded-lg border border-slate-200 dark:border-slate-700 px-2.5 py-1 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:border-sky-400 hover:text-sky-600 dark:hover:text-sky-400 transition-colors">
+                    Visualize &rarr;
+                  </a>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        </section>
+      {% endfor %}
+    </div>
+
+    {% if ENABLE_ADS %}
+      <!-- Ad Space - Below Content -->
+      <div id="ad-space-below-content" class="mt-10 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 bg-slate-100/70 dark:bg-slate-900/60 p-6 text-center">
+        <span class="block text-[10px] font-bold uppercase tracking-widest text-slate-400">Advertisement</span>
+        <span class="mt-1 block text-sm font-semibold text-slate-500 dark:text-slate-400">Ad Space - Below Content</span>
+        <span class="mt-0.5 block text-xs text-slate-400">Responsive Display / Multiplex Unit</span>
+      </div>
+    {% endif %}
+  </section>
+{% endblock %}

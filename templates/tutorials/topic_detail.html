@@ -1,0 +1,596 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block extra_head %}
+  {% if tech_article_jsonld %}
+    <script type="application/ld+json">{{ tech_article_jsonld|safe }}</script>
+  {% endif %}
+  {% if faq_jsonld %}
+    <script type="application/ld+json">{{ faq_jsonld|safe }}</script>
+  {% endif %}
+{% endblock %}
+
+{% block content %}
+  <!-- Safely pass Code, RAM Visual JSON, Quiz JSON, and Bug Challenge JSON to Vanilla JS -->
+  {{ topic.code_snippet|json_script:"topic-code-data" }}
+  {{ topic.visual_config_json|json_script:"topic-visual-data" }}
+  {{ topic.quiz_json|json_script:"topic-quiz-data" }}
+  {{ topic.bug_challenge_json|json_script:"topic-bug-data" }}
+
+  <!-- Top Header: Breadcrumb + Topic Title + Language Toggle -->
+  <section class="mb-6" data-focus-hide>
+    <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-2 text-xs font-medium text-slate-500 dark:text-slate-400 mb-2">
+      <a href="{% url 'tutorials:home' %}?lang={{ topic.module.language.slug }}" class="hover:text-sky-600 dark:hover:text-sky-400">{{ topic.module.language.name }}</a>
+      <span>/</span>
+      <span>Module {{ topic.module.order }}: {{ topic.module.title }}</span>
+      <span>/</span>
+      <span class="text-slate-700 dark:text-slate-200">{{ topic.title }}</span>
+    </nav>
+
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div>
+        <div class="flex flex-wrap items-center gap-2 mb-1.5">
+          <span class="inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-bold {% if topic.module.language.slug == 'cpp' %}bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300{% else %}bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200{% endif %}">
+            {{ topic.module.language.name }}
+          </span>
+          <span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-bold {% if topic.content_type == 'Error Decoder' %}bg-rose-100 dark:bg-rose-900/40 text-rose-700 dark:text-rose-300{% elif topic.content_type == 'Lab Program' %}bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300{% else %}bg-sky-100 dark:bg-sky-900/40 text-sky-700 dark:text-sky-300{% endif %}">
+            {{ topic.content_type }}
+          </span>
+          <span class="text-xs text-slate-500 dark:text-slate-400">Interactive RAM X-Ray Lesson</span>
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+          {{ topic.title }}
+        </h1>
+      </div>
+
+      <!-- Right Header Controls: Mark as Completed + Language Toggle -->
+      <div class="flex flex-wrap items-center gap-2.5 self-start md:self-auto">
+        <button
+          id="mark-completed-btn"
+          type="button"
+          data-topic-slug="{{ topic.slug }}"
+          aria-pressed="false"
+          class="inline-flex items-center gap-1.5 rounded-xl border border-emerald-300 dark:border-emerald-700 bg-white dark:bg-slate-900 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 px-3.5 py-2 text-xs sm:text-sm font-bold text-emerald-700 dark:text-emerald-300 shadow-sm transition-all">
+          <span data-complete-label>Mark as Completed &#10003;</span>
+        </button>
+
+        <!-- Language Toggle ("English / সহজ বাংলা") -->
+        <button
+          id="lang-toggle-btn"
+          type="button"
+          data-active-lang="en"
+          aria-label="Switch explanation language between English and Bengali"
+          class="inline-flex items-center gap-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-1 shadow-sm hover:border-sky-400 transition-colors">
+          <span id="lang-pill-en" class="rounded-lg bg-sky-600 text-white shadow-sm px-3 py-1.5 text-xs sm:text-sm font-semibold transition-all">
+            English
+          </span>
+          <span id="lang-pill-bn" class="rounded-lg text-slate-600 dark:text-slate-300 px-3 py-1.5 text-xs sm:text-sm font-semibold font-bengali transition-all">
+            সহজ বাংলা
+          </span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Middle Interactive Split-Screen: Code (Left) + Tiffin-Box Memory View (Right) -->
+  <section id="visualizer-workspace-card" aria-label="Interactive Code and Memory Visualizer" class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm overflow-hidden">
+
+    <!-- Visualizer Controls Toolbar -->
+    <div class="border-b border-slate-200 dark:border-slate-800 bg-slate-50/90 dark:bg-slate-900/90 px-4 py-3 flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+      <div class="flex flex-wrap items-center gap-2">
+        <button
+          id="viz-prev-btn"
+          type="button"
+          title="Previous Step (Left Arrow)"
+          class="inline-flex items-center justify-center gap-1.5 min-h-[42px] px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed text-sm font-semibold text-slate-800 dark:text-slate-100 transition-colors">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+          </svg>
+          <span>Prev Step</span>
+        </button>
+
+        <button
+          id="viz-play-btn"
+          type="button"
+          aria-pressed="false"
+          title="Play / Pause (Spacebar)"
+          class="inline-flex items-center justify-center gap-1.5 min-h-[42px] px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm transition-colors">
+          <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+            <path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z" />
+          </svg>
+          <span data-play-label>Auto Play</span>
+        </button>
+
+        <button
+          id="viz-next-btn"
+          type="button"
+          title="Next Step (Right Arrow)"
+          class="inline-flex items-center justify-center gap-1.5 min-h-[42px] px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 disabled:opacity-40 disabled:cursor-not-allowed text-white text-sm font-semibold shadow-sm transition-colors">
+          <span>Next Step</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+          </svg>
+        </button>
+
+        <button
+          id="viz-reset-btn"
+          type="button"
+          class="inline-flex items-center justify-center gap-1.5 min-h-[42px] px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-sm font-semibold text-slate-700 dark:text-slate-200 transition-colors">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          <span>Reset</span>
+        </button>
+
+        <!-- Mute / Unmute Step Sound Button -->
+        <button
+          id="viz-mute-btn"
+          type="button"
+          aria-pressed="false"
+          aria-label="Toggle step sound effect"
+          title="Mute step sound"
+          class="inline-flex items-center justify-center min-h-[42px] w-[42px] rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors">
+          <!-- Sound On Icon -->
+          <svg id="viz-sound-on" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14" />
+          </svg>
+          <!-- Sound Muted Icon -->
+          <svg id="viz-sound-off" class="w-4 h-4 hidden text-rose-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Speed Slider + Keyboard Shortcuts Hint + Step Counter -->
+      <div class="flex flex-wrap items-center justify-between sm:justify-end gap-3">
+        <span class="hidden 2xl:inline-block text-[11px] font-mono text-slate-400 dark:text-slate-500">
+          Keys: &larr; / &rarr; / Space
+        </span>
+
+        <div class="flex items-center gap-2.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-1.5">
+          <label for="viz-speed-slider" class="text-xs font-semibold text-slate-600 dark:text-slate-300 whitespace-nowrap">Speed</label>
+          <input
+            id="viz-speed-slider"
+            type="range"
+            min="0.5"
+            max="2"
+            step="0.25"
+            value="1"
+            class="w-24 sm:w-28 accent-sky-600 cursor-pointer">
+          <span id="viz-speed-label" class="font-mono text-xs font-bold text-sky-600 dark:text-sky-400 min-w-[2.5rem] text-right">1x</span>
+        </div>
+
+        <span id="viz-step-badge" class="rounded-xl bg-sky-100 dark:bg-sky-900/50 text-sky-800 dark:text-sky-200 px-3 py-1.5 font-mono text-xs font-bold">
+          Step 1
+        </span>
+
+        <button
+          id="focus-mode-btn"
+          type="button"
+          aria-pressed="false"
+          title="Toggle Focus Mode (Esc to exit)"
+          class="inline-flex items-center gap-1.5 min-h-[38px] px-3 py-1.5 rounded-xl border border-indigo-200 dark:border-indigo-800 bg-indigo-50 dark:bg-indigo-950/50 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 text-xs font-bold text-indigo-700 dark:text-indigo-200 transition-colors">
+          <span aria-hidden="true">&#x26F6;</span>
+          <span data-focus-label>Focus Mode</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Collapsible Exam Dry-Run Table Toggle & Drawer -->
+    <div id="dry-run-wrapper" class="border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/50">
+      <div class="px-4 py-2 flex flex-wrap items-center justify-between gap-2">
+        <button
+          id="dry-run-toggle-btn"
+          type="button"
+          aria-expanded="false"
+          class="inline-flex items-center gap-2 text-xs font-bold text-slate-700 dark:text-slate-200 hover:text-sky-600 dark:hover:text-sky-400 transition-colors">
+          <span class="rounded-md bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-200 px-2 py-0.5 text-[10px] font-extrabold uppercase">Exam Prep</span>
+          <span>Exam Dry-Run Table</span>
+          <span id="dry-run-count" class="font-mono text-[11px] font-semibold text-slate-500 dark:text-slate-400">(1 row)</span>
+          <svg id="dry-run-chevron" class="w-4 h-4 text-slate-400 transition-transform duration-150" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+          </svg>
+        </button>
+
+        <button
+          id="dry-run-copy-btn"
+          type="button"
+          class="hidden inline-flex items-center gap-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-1 text-[11px] font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+          Copy Table
+        </button>
+      </div>
+
+      <div id="dry-run-panel" class="hidden px-4 pb-3 overflow-x-auto max-h-56 overflow-y-auto custom-scrollbar">
+        <table id="dry-run-table" class="w-full text-left font-mono text-xs border border-slate-200 dark:border-slate-800 rounded-lg overflow-hidden bg-white dark:bg-slate-900">
+          <thead id="dry-run-thead" class="bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 border-b border-slate-200 dark:border-slate-700"></thead>
+          <tbody id="dry-run-tbody" class="divide-y divide-slate-200/70 dark:divide-slate-800 text-slate-800 dark:text-slate-200"></tbody>
+        </table>
+      </div>
+    </div>
+
+    {% if sandbox_mode %}
+      <!-- Custom Input Sandbox for Sorting & Searching -->
+      <div
+        id="custom-sandbox-panel"
+        data-sandbox-mode="{{ sandbox_mode }}"
+        class="border-b border-slate-200 dark:border-slate-800 bg-sky-50/70 dark:bg-sky-950/20 px-4 py-3 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2.5 flex-1">
+          <span class="rounded-lg bg-sky-600 text-white px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wide shrink-0">
+            Try Custom Array
+          </span>
+          <input
+            id="sandbox-array-input"
+            type="text"
+            value="45, 12, 89, 5, 23"
+            placeholder="e.g., 45, 12, 89, 5, 23"
+            aria-label="Custom array numbers comma separated"
+            class="h-9 flex-1 min-w-[180px] max-w-xs rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 font-mono text-xs sm:text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-sky-500">
+
+          {% if sandbox_mode == 'linear' or sandbox_mode == 'binary' %}
+            <label for="sandbox-target-input" class="text-xs font-bold text-slate-700 dark:text-slate-300">Target:</label>
+            <input
+              id="sandbox-target-input"
+              type="number"
+              value="23"
+              aria-label="Target search number"
+              class="h-9 w-24 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 font-mono text-xs sm:text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-sky-500">
+          {% endif %}
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <button
+            id="sandbox-run-btn"
+            type="button"
+            class="h-9 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition-colors">
+            Visualize
+          </button>
+          <button
+            id="sandbox-default-btn"
+            type="button"
+            class="h-9 px-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 transition-colors">
+            Default
+          </button>
+          <span id="sandbox-error-msg" class="hidden text-xs font-semibold text-rose-600 dark:text-rose-400"></span>
+        </div>
+      </div>
+    {% endif %}
+
+    <!-- Split Grid: Stacked on Mobile, Side-by-Side on Desktop (lg+) -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-slate-200 dark:divide-slate-800">
+
+      <!-- Left Panel: Syntax-Highlighted C/C++ Code with Line Numbers -->
+      <div class="lg:col-span-6 flex flex-col bg-slate-50/70 dark:bg-slate-950/60">
+        <div class="flex items-center justify-between px-4 py-2.5 border-b border-slate-200 dark:border-slate-800 bg-slate-100/70 dark:bg-slate-900">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+            <span class="ml-1.5 font-mono text-xs font-semibold text-slate-600 dark:text-slate-300">
+              {% if topic.module.language.slug == 'cpp' %}main.cpp{% else %}main.c{% endif %}
+            </span>
+          </div>
+          <button
+            id="copy-code-btn"
+            type="button"
+            class="inline-flex items-center gap-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-1 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+            </svg>
+            <span data-copy-label>Copy Code</span>
+          </button>
+        </div>
+
+        <div id="code-lines-container" class="py-3 overflow-x-auto max-h-[460px] overflow-y-auto custom-scrollbar"></div>
+      </div>
+
+      <!-- Right Panel: Clutter-Free Tiffin-Box Visual Memory View -->
+      <div class="lg:col-span-6 flex flex-col bg-white dark:bg-slate-900">
+        <div class="flex items-center justify-between px-4 py-2.5 border-b border-slate-200 dark:border-slate-800 bg-slate-100/70 dark:bg-slate-900">
+          <div class="flex items-center gap-2">
+            <span class="inline-block w-2.5 h-2.5 rounded-full bg-sky-500 animate-pulse"></span>
+            <span class="font-mono text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">
+              {% if show_pointer_addresses %}RAM Memory X-Ray View{% else %}Visual Memory Boxes{% endif %}
+            </span>
+          </div>
+          <span class="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+            {% if show_pointer_addresses %}Pointers, Addresses &amp; Links{% else %}Clean Variable Storage Boxes{% endif %}
+          </span>
+        </div>
+
+        <div class="p-4 sm:p-5 flex-1 flex flex-col justify-between gap-4">
+          <!-- Clutter-Free Tiffin-Box Canvas with Flying Data-Flow Orbs (+ SVG Pointers when pointer/linked-list) -->
+          <div
+            id="ram-stage"
+            data-show-addresses="{{ show_pointer_addresses|yesno:'true,false' }}"
+            class="relative min-h-[250px] rounded-2xl border border-slate-200 dark:border-slate-800 bg-gradient-to-br from-slate-50 via-white to-sky-50/40 dark:from-slate-950/70 dark:via-slate-900 dark:to-sky-950/20 px-4 pb-5 {% if show_pointer_addresses %}pt-16{% else %}pt-7{% endif %} overflow-hidden">
+            <svg id="pointer-svg-overlay" class="pointer-events-none absolute inset-0 w-full h-full z-20 overflow-visible {% if not show_pointer_addresses %}hidden{% endif %}">
+              <defs>
+                <marker id="cxray-arrowhead" markerWidth="10" markerHeight="7" refX="8" refY="3.5" orient="auto">
+                  <polygon points="0 0, 10 3.5, 0 7" fill="#f59e0b"></polygon>
+                </marker>
+              </defs>
+            </svg>
+            <div id="orb-fx-layer" class="pointer-events-none absolute inset-0 z-30 overflow-hidden"></div>
+            <div id="ram-memory-grid" class="relative z-10 grid {% if show_pointer_addresses %}grid-cols-1 sm:grid-cols-2 gap-5{% else %}grid-cols-2 sm:grid-cols-3 gap-4{% endif %}"></div>
+          </div>
+
+          <!-- Big Crystal-Clear 1-Line Explanation Banner (Synced with EN / সহজ বাংলা + Web Speech Listen) -->
+          <div
+            id="viz-explanation-banner"
+            class="rounded-2xl border-2 border-sky-200 dark:border-sky-800/80 bg-sky-50/90 dark:bg-sky-950/35 px-4 py-3.5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <p id="viz-step-explanation" class="text-sm sm:text-base font-bold text-slate-900 dark:text-white leading-snug">
+              Initializing step...
+            </p>
+            <button
+              id="viz-listen-btn"
+              type="button"
+              aria-pressed="false"
+              title="Read step explanation aloud using browser voice"
+              class="shrink-0 inline-flex items-center justify-center gap-1.5 rounded-xl border border-sky-300 dark:border-sky-700 bg-white dark:bg-slate-800 hover:bg-sky-100 dark:hover:bg-sky-900/60 px-3 py-1.5 text-xs font-extrabold text-sky-700 dark:text-sky-300 shadow-sm transition-colors">
+              <span aria-hidden="true">&#x1F50A;</span>
+              <span data-listen-label>Listen</span>
+            </button>
+          </div>
+
+          <!-- Compact Console Output (stdout) -->
+          <div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-900 text-slate-100 px-3.5 py-2.5">
+            <div class="flex items-center justify-between gap-2 text-[10px] font-mono uppercase tracking-wider text-slate-400 mb-1">
+              <span>CONSOLE OUTPUT (stdout)</span>
+              <span>{% if topic.module.language.slug == 'cpp' %}g++ -std=c++17{% else %}gcc -Wall{% endif %}</span>
+            </div>
+            <pre id="viz-console-output" class="font-mono text-xs sm:text-sm text-emerald-400 whitespace-pre-wrap break-words min-h-[1.35rem]"></pre>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Action Strip Below Visualizer: Share on WhatsApp + Request a Program -->
+  <div data-focus-hide class="mt-4 flex flex-wrap items-center justify-between gap-3">
+    <div class="text-xs text-slate-500 dark:text-slate-400">
+      Pro tip: Use <kbd class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 font-mono text-[11px]">&larr;</kbd> <kbd class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 font-mono text-[11px]">&rarr;</kbd> keys to step through RAM, or <kbd class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 font-mono text-[11px]">Space</kbd> to Auto Play.
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2.5">
+      <a
+        id="share-whatsapp-btn"
+        href="#"
+        target="_blank"
+        rel="noopener noreferrer"
+        data-topic-title="{{ topic.title }}"
+        class="inline-flex items-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 text-xs sm:text-sm font-semibold shadow-sm transition-colors">
+        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.8 14.08c-.24.68-1.42 1.3-1.97 1.38-.52.08-1.18.11-1.9-.12-.44-.14-1-.33-1.72-.64-3.03-1.31-5-4.37-5.15-4.57-.15-.2-1.23-1.64-1.23-3.12 0-1.49.78-2.22 1.05-2.52.27-.3.6-.38.8-.38h.58c.19 0 .44-.07.69.53.25.61.85 2.09.92 2.24.08.15.13.33.03.53-.1.2-.15.33-.3.5-.15.18-.32.4-.45.53-.15.15-.31.32-.13.62.18.3.79 1.3 1.7 2.11 1.17 1.04 2.15 1.37 2.45 1.52.3.15.48.13.65-.08.18-.2.75-.87.95-1.17.2-.3.4-.25.67-.15.27.1 1.75.83 2.05.98.3.15.5.22.58.35.07.12.07.72-.17 1.4z" />
+        </svg>
+        <span>Share on WhatsApp</span>
+      </a>
+
+      <button
+        type="button"
+        data-open-request-modal
+        class="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 px-4 py-2 text-xs sm:text-sm font-semibold transition-colors">
+        <span>+ Request a Program</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Interactive "Fix This Bug!" Debugging Challenge Tab Section -->
+  <section id="bug-challenge-section" data-focus-hide aria-label="Fix This Bug Interactive Challenge" class="relative mt-7 rounded-2xl border border-rose-200 dark:border-rose-900/60 bg-white dark:bg-slate-900 p-6 sm:p-7 shadow-sm overflow-hidden">
+    <div id="bug-confetti-container" class="pointer-events-none absolute inset-0 overflow-hidden"></div>
+
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+      <div class="flex items-center gap-2.5">
+        <span class="inline-flex items-center gap-1.5 rounded-xl bg-rose-600 text-white px-3 py-1 text-xs font-extrabold shadow-sm">
+          <span aria-hidden="true">&#x1F41E;</span>
+          <span>Fix This Bug!</span>
+        </span>
+        <h2 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">Interactive Debugging Challenge</h2>
+      </div>
+      <span id="bug-status-badge" class="rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 px-3 py-1 text-xs font-bold">
+        Unsolved
+      </span>
+    </div>
+
+    <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mb-3">
+      Spot the bug in the 2&ndash;4 line snippet below, fix it right inside the editor, and click <strong>Check Fix</strong> to earn your streak!
+    </p>
+
+    <textarea
+      id="bug-code-editor"
+      rows="4"
+      spellcheck="false"
+      aria-label="Broken code snippet editor"
+      class="w-full rounded-xl border-2 border-slate-300 dark:border-slate-700 bg-slate-950 text-slate-100 font-mono text-xs sm:text-sm p-3.5 focus:outline-none focus:ring-2 focus:ring-sky-500 transition-all"></textarea>
+
+    <div id="bug-hint-box" class="hidden mt-3 rounded-xl border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/35 px-3.5 py-2.5 text-xs sm:text-sm text-amber-900 dark:text-amber-200 font-medium"></div>
+    <div id="bug-feedback" class="hidden mt-3 rounded-xl border px-3.5 py-2.5 text-xs sm:text-sm font-bold"></div>
+
+    <div class="mt-4 flex flex-wrap items-center justify-between gap-2.5">
+      <div class="flex items-center gap-2">
+        <button
+          id="bug-hint-btn"
+          type="button"
+          class="rounded-xl border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/40 hover:bg-amber-100 dark:hover:bg-amber-900/50 px-3.5 py-2 text-xs font-bold text-amber-800 dark:text-amber-200 transition-colors">
+          Show Hint
+        </button>
+        <button
+          id="bug-reset-btn"
+          type="button"
+          class="rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 transition-colors">
+          Reset Code
+        </button>
+      </div>
+
+      <button
+        id="bug-check-btn"
+        type="button"
+        class="rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2 text-xs sm:text-sm font-extrabold shadow-sm transition-colors">
+        Check Fix
+      </button>
+    </div>
+  </section>
+
+  <!-- Detailed Explanation Section (English SEO Content & সহজ বাংলা Toggle) -->
+  <article data-focus-hide class="mt-7 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 sm:p-8 shadow-sm">
+    <div id="explanation-english" class="prose-c text-slate-700 dark:text-slate-300">
+      {{ topic.english_explanation|safe }}
+    </div>
+
+    <div id="explanation-bengali" class="hidden prose-c font-bengali text-slate-700 dark:text-slate-200">
+      <div class="mb-4 inline-flex items-center gap-2 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 px-3 py-1.5 text-xs font-bold text-emerald-700 dark:text-emerald-300">
+        সহজ বাংলা সারসংক্ষেপ (Easy Bengali Summary)
+      </div>
+      {{ topic.bengali_explanation|safe }}
+    </div>
+  </article>
+
+  {% if ENABLE_ADS %}
+    <!-- Clean, Non-Intrusive AdSense Slot: Below Content (Hidden unless ENABLE_ADS = True) -->
+    <div
+      id="ad-space-below-content"
+      data-focus-hide
+      aria-label="Advertisement placeholder"
+      class="mt-8 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 bg-slate-100/70 dark:bg-slate-900/60 p-6 text-center">
+      <span class="block text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">Advertisement</span>
+      <span class="mt-1 block text-sm font-semibold text-slate-500 dark:text-slate-400">Ad Space - Below Content</span>
+      <span class="mt-0.5 block text-xs text-slate-400 dark:text-slate-500">728 &times; 90 Leaderboard / Responsive In-Article Ad</span>
+    </div>
+  {% endif %}
+
+  <!-- Interactive "Predict the Output" 3-Question Mini-Quiz -->
+  {% if topic.quiz_json %}
+    <section id="predict-output-quiz" data-focus-hide aria-label="Predict the Output Mini Quiz" class="mt-8 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 sm:p-8 shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+        <div>
+          <h2 class="text-xl font-bold text-slate-900 dark:text-white">Predict the Output — Mini Quiz</h2>
+          <p class="text-sm text-slate-500 dark:text-slate-400">Test your semester exam readiness with 3 quick output-prediction MCQs.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="quiz-score-badge" class="rounded-full bg-sky-100 dark:bg-sky-900/50 text-sky-800 dark:text-sky-200 px-3 py-1 text-xs font-bold font-mono">
+            Score: 0 / {{ topic.quiz_json|length }}
+          </span>
+          <button id="quiz-reset-btn" type="button" class="rounded-lg border border-slate-200 dark:border-slate-700 px-2.5 py-1 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+            Reset Quiz
+          </button>
+        </div>
+      </div>
+
+      <div id="quiz-questions-list" class="space-y-4"></div>
+    </section>
+  {% endif %}
+
+  <!-- College Lab & Viva Q&A Accordion -->
+  {% if viva_list %}
+    <section data-focus-hide aria-label="College Lab and Viva Questions" class="mt-8 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 sm:p-8 shadow-sm">
+      <div class="flex items-center justify-between gap-4 mb-5">
+        <div>
+          <h2 class="text-xl font-bold text-slate-900 dark:text-white">College Lab &amp; Viva Q&amp;A</h2>
+          <p class="text-sm text-slate-500 dark:text-slate-400">Frequently asked external examiner questions for this topic.</p>
+        </div>
+        <span class="shrink-0 rounded-full bg-indigo-100 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300 px-3 py-1 text-xs font-bold">
+          {{ viva_list|length }} Questions
+        </span>
+      </div>
+
+      <div class="space-y-3">
+        {% for qa in viva_list %}
+          <div class="rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+            <h3 class="m-0">
+              <button
+                type="button"
+                data-viva-toggle="viva-ans-{{ forloop.counter }}"
+                aria-expanded="{% if forloop.first %}true{% else %}false{% endif %}"
+                class="w-full flex items-center justify-between gap-3 px-4 py-3.5 text-left bg-slate-50/70 dark:bg-slate-800/50 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+                <span class="font-semibold text-sm sm:text-base text-slate-900 dark:text-white">
+                  Q{{ forloop.counter }}. {{ qa.question }}
+                </span>
+                <svg data-viva-chevron class="w-5 h-5 shrink-0 text-slate-500 transition-transform duration-150 {% if forloop.first %}rotate-180{% endif %}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                </svg>
+              </button>
+            </h3>
+            <div id="viva-ans-{{ forloop.counter }}" class="{% if not forloop.first %}hidden{% endif %} px-4 py-3.5 text-sm text-slate-600 dark:text-slate-300 leading-relaxed bg-white dark:bg-slate-900 border-t border-slate-100 dark:border-slate-800">
+              <p class="m-0">{{ qa.answer }}</p>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </section>
+  {% endif %}
+
+  <!-- Related Visual Topics (Same Language Track for SEO Internal Linking) -->
+  {% if related_topics %}
+    <section id="related-visual-topics" data-focus-hide aria-label="Related Visual Topics" class="mt-8 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 sm:p-8 shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <div>
+          <h2 class="text-xl font-bold text-slate-900 dark:text-white">Related Visual Topics in {{ topic.module.language.name }}</h2>
+          <p class="text-sm text-slate-500 dark:text-slate-400">Continue exploring related dry-run lessons and practice programs in this track.</p>
+        </div>
+        <a href="{% url 'tutorials:home' %}?lang={{ topic.module.language.slug }}" class="text-xs font-bold text-sky-600 dark:text-sky-400 hover:underline">
+          View All {{ topic.module.language.name }} &rarr;
+        </a>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        {% for rel in related_topics %}
+          <a href="{{ rel.get_absolute_url }}" data-related-topic class="group rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 hover:border-sky-400 dark:hover:border-sky-600 p-4 transition-all flex flex-col justify-between gap-2">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <span class="text-[11px] font-bold text-slate-500 dark:text-slate-400 truncate">{{ rel.module.title }}</span>
+                <span class="shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold {% if rel.difficulty == 'Hard' %}bg-rose-100 dark:bg-rose-900/40 text-rose-700 dark:text-rose-300{% elif rel.difficulty == 'Medium' %}bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300{% else %}bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300{% endif %}">
+                  {{ rel.difficulty }}
+                </span>
+              </div>
+              <span class="block text-sm sm:text-base font-bold text-slate-900 dark:text-white group-hover:text-sky-600 dark:group-hover:text-sky-400 transition-colors">
+                {{ rel.title }}
+              </span>
+            </div>
+            <span class="text-xs font-semibold text-sky-600 dark:text-sky-400">Open Visual Dry-Run &rarr;</span>
+          </a>
+        {% endfor %}
+      </div>
+    </section>
+  {% endif %}
+
+  <!-- Prominent Previous Topic / Next Topic Navigation -->
+  <nav data-focus-hide aria-label="Topic pagination" class="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-4">
+    {% if prev_topic %}
+      <a href="{{ prev_topic.get_absolute_url }}" class="group flex items-center gap-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-sky-400 dark:hover:border-sky-600 p-5 shadow-sm transition-all">
+        <span class="flex items-center justify-center w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 group-hover:bg-sky-600 group-hover:text-white transition-colors shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+          </svg>
+        </span>
+        <div class="min-w-0">
+          <span class="block text-xs font-bold uppercase tracking-wider text-slate-400">Previous Topic</span>
+          <span class="mt-0.5 block text-sm sm:text-base font-bold text-slate-900 dark:text-white truncate group-hover:text-sky-600 dark:group-hover:text-sky-400">
+            {{ prev_topic.title }}
+          </span>
+        </div>
+      </a>
+    {% else %}
+      <div class="hidden sm:block"></div>
+    {% endif %}
+
+    {% if next_topic %}
+      <a href="{{ next_topic.get_absolute_url }}" class="group flex items-center justify-between gap-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-sky-400 dark:hover:border-sky-600 p-5 shadow-sm transition-all text-right sm:justify-end">
+        <div class="min-w-0">
+          <span class="block text-xs font-bold uppercase tracking-wider text-slate-400">Next Topic</span>
+          <span class="mt-0.5 block text-sm sm:text-base font-bold text-slate-900 dark:text-white truncate group-hover:text-sky-600 dark:group-hover:text-sky-400">
+            {{ next_topic.title }}
+          </span>
+        </div>
+        <span class="flex items-center justify-center w-10 h-10 rounded-xl bg-sky-600 text-white group-hover:bg-sky-700 transition-colors shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+          </svg>
+        </span>
+      </a>
+    {% endif %}
+  </nav>
+{% endblock %}
+
+{% block extra_scripts %}
+  <script src="{% static 'js/visualizer.js' %}"></script>
+{% endblock %}

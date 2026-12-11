@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <article class="max-w-4xl rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 sm:p-10 shadow-sm prose-c text-slate-700 dark:text-slate-300">
+    <h1 class="text-3xl font-extrabold text-slate-900 dark:text-white mb-2">Disclaimer</h1>
+    <p class="text-xs text-slate-400 mb-6">Last updated: {% now "F Y" %}</p>
+
+    <p>
+      All tutorials, C &amp; C++ source code snippets, RAM memory visualizations, output quizzes, and viva questions published on <strong>CodeBujho</strong> (<code>codebujho.in</code>) are provided strictly for general educational and learning purposes.
+    </p>
+    <p>
+      CodeBujho is an independent educational visual learning platform and is not officially affiliated with or endorsed by MAKAUT or any university.
+    </p>
+
+    <h2>1. Simulated Memory Addresses</h2>
+    <p>
+      Hexadecimal RAM addresses displayed in our <em>RAM Memory X-Ray View</em> (such as <code>0x1000</code>, <code>0x1004</code>, and <code>0x1008</code>) are simplified educational representations designed to help students visualize memory allocation, byte offsets, C++ objects, and pointer dereferencing. Actual runtime memory addresses assigned by your operating system and compiler (GCC, G++, Clang, MSVC) vary due to stack alignment, ASLR (Address Space Layout Randomization), and target CPU architecture.
+    </p>
+
+    <h2>2. Accuracy &amp; Academic Use</h2>
+    <p>
+      While we carefully verify every C and C++ lab program against standard ISO C (C99/C11) and ISO C++ (C++17) rules, students are encouraged to compile and test programs in their own local compiler environment. CodeBujho assumes no liability for errors, omissions, or exam outcomes arising from the use of this material.
+    </p>
+    <h2>3. Independent Platform &amp; Corrections</h2>
+    <p>
+      CodeBujho is independently created and maintained by <strong>Subinoy Das</strong> in <strong>West Bengal, India</strong>. If you spot any inaccuracy in a code trace or explanation, please write to
+      <a href="mailto:subinoydas143@gmail.com" class="text-sky-600 dark:text-sky-400 underline">subinoydas143@gmail.com</a>.
+    </p>
+  </article>
+{% endblock %}
